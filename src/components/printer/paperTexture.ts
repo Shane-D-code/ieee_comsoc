@@ -1,12 +1,14 @@
 import * as THREE from 'three'
 
-/** Printed on the ribbon, listed from the printer slot outwards. */
+/**
+ * Printed on the ribbon, listed from the printer slot outwards. Four frames leave
+ * the far end plain red, where the ribbon joins the strip below the printer.
+ */
 const PHOTOS = [
   '/images/opt/brain-buzz-900.webp',
   '/images/opt/astral-escape-480.webp',
   '/images/opt/campus-showdown-480.webp',
   '/images/opt/the-energy-event-480.webp',
-  '/images/opt/chronoclash-2.0-480.webp',
 ]
 
 /** Duotone ink: shadows to highlights. */

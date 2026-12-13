@@ -2,8 +2,8 @@ import { motion } from 'motion/react'
 import { ArrowUpRight, CalendarDays, Clock, MapPin, Ticket } from 'lucide-react'
 import { featuredEvent } from '../../data/events'
 import { galleryImages } from '../../data/gallery'
-import ResponsiveImage from '../../components/media/ResponsiveImage'
 import PrinterStage from '../../components/printer/PrinterStage'
+import RibbonGallery from '../../components/printer/RibbonGallery'
 import type { NavTarget } from '../../data/navigation'
 
 const PREVIEW_IDS = [
@@ -159,34 +159,7 @@ export default function EventsSection({ onNavigate }: EventsSectionProps) {
           </div>
         </div>
 
-        <ul className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
-          {preview.map((image, index) => (
-            <motion.li
-              key={image.id}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-5% 0px' }}
-              transition={{ duration: 0.5, delay: Math.min(index * 0.05, 0.25) }}
-            >
-              <figure className="group h-full border border-[#D9CFC0] bg-[#FFF9F2] p-2">
-                <div className="overflow-hidden bg-[#EDE4D4]">
-                  <ResponsiveImage
-                    src={image.src}
-                    alt={image.alt}
-                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 30vw"
-                    className="aspect-[4/3] w-full object-cover grayscale-[10%] sepia-[6%] transition-transform duration-700 group-hover:scale-[1.03]"
-                  />
-                </div>
-                <figcaption className="flex items-center justify-between gap-3 px-1 pb-1 pt-3">
-                  <span className="text-xs leading-5 text-[#42536C]">{image.alt}</span>
-                  <span className="shrink-0 font-mono text-[0.5rem] uppercase tracking-[0.16em] text-[#626B7C]">
-                    {image.category}
-                  </span>
-                </figcaption>
-              </figure>
-            </motion.li>
-          ))}
-        </ul>
+        <RibbonGallery images={preview} />
       </div>
     </section>
   )
