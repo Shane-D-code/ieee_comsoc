@@ -1,0 +1,298 @@
+/* Visual Typewriter Component Styles */
+/* Preserves the exact styling from the original HTML implementation */
+
+/* CSS Custom Properties for the typewriter */
+:root {
+  --vt-img: url('/typewriter-photo.jpg');
+  --vt-bg1: #f3ebdd;
+  --vt-bg2: #e8dcc8;
+  --vt-dark: #2b2623;
+  --vt-or: #c69a61;
+}
+
+/* Main container - relative positioning for section integration */
+.visual-typewriter-container {
+  position: relative;
+  width: 100%;
+  max-width: 576px;
+  margin: 0 auto;
+  /* Aspect ratio: 576/882 ≈ 0.653 */
+  aspect-ratio: 576 / 882;
+  min-height: 400px;
+}
+
+/* Internal fixed-size stage - matches original 576x882 */
+.visual-typewriter-container .vt-fit {
+  position: relative;
+  width: 576px;
+  height: 882px;
+  transform-origin: 50% 100%;
+  /* Scale to fit container */
+  transform: scale(1);
+}
+
+/* Paper grain overlay */
+.visual-typewriter-container .vt-grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 30;
+  opacity: 0.14;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .6 0'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>");
+}
+
+/* Fade gradient at top */
+.visual-typewriter-container .vt-fade {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 16vh;
+  background: linear-gradient(var(--vt-bg1), transparent);
+  z-index: 20;
+  pointer-events: none;
+}
+
+/* Stage holds photo, paper, keys, typebar */
+.visual-typewriter-container .vt-stage {
+  position: relative;
+  width: 576px;
+  height: 882px;
+  --sx: 0px;
+  --sy: 0px;
+}
+
+/* Typewriter body photograph */
+.visual-typewriter-container .vt-photo,
+.visual-typewriter-container .vt-overlay {
+  position: absolute;
+  left: 0;
+  top: 520px;
+  width: 576px;
+  height: 362px;
+  transform: translate(var(--sx), var(--sy));
+}
+
+.visual-typewriter-container .vt-photo {
+  z-index: 1;
+  background: var(--vt-img) 0 0 / 576px 362px no-repeat;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent),
+    linear-gradient(to bottom, transparent, #000 4%, #000 94%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent),
+    linear-gradient(to bottom, transparent, #000 4%, #000 94%, transparent);
+  mask-composite: intersect;
+}
+
+.visual-typewriter-container .vt-overlay {
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* Paper wrapper - clips the paper */
+.visual-typewriter-container .vt-wrap {
+  position: absolute;
+  left: 143px;
+  top: 0;
+  width: 297px;
+  height: 564px;
+  overflow: hidden;
+  z-index: 2;
+}
+
+/* Paper sheet */
+.visual-typewriter-container .vt-sheet {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #e6dac4, #efe5d2 8%, #efe5d2 92%, #e3d7c0);
+  padding: 0 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  box-shadow: inset 7px 0 8px -7px rgba(70, 50, 20, 0.3), inset -7px 0 8px -7px rgba(70, 50, 20, 0.3);
+}
+
+.visual-typewriter-container .vt-sheet::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 16px;
+  background: linear-gradient(transparent, rgba(80, 55, 25, 0.22));
+  pointer-events: none;
+}
+
+/* Text container on paper */
+.visual-typewriter-container .vt-text {
+  padding-bottom: 12px;
+}
+
+/* Line of text */
+.visual-typewriter-container .vt-line {
+  height: 22px;
+  line-height: 22px;
+  white-space: pre;
+  font-family: 'Special Elite', 'Courier New', monospace;
+  font-size: 15.5px;
+  color: #2b2623;
+}
+
+/* Individual character */
+.visual-typewriter-container .vt-char {
+  display: inline-block;
+  width: 9.6px;
+  text-align: center;
+  text-shadow: 0 0 0.7px rgba(30, 20, 10, 0.55);
+}
+
+/* Key styling */
+.visual-typewriter-container .vt-key {
+  position: absolute;
+  background: #2a1e18;
+  border-radius: 4px;
+}
+
+.visual-typewriter-container .vt-cap {
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--vt-img) 0 0 / 576px 362px no-repeat;
+  transition: transform 0.045s, filter 0.045s;
+}
+
+.visual-typewriter-container .vt-key.vt-dn .vt-cap {
+  transform: translateY(2.6px);
+  filter: brightness(0.8);
+}
+
+/* Typebar */
+.visual-typewriter-container .vt-typebar {
+  position: absolute;
+  left: 177px;
+  top: 78px;
+  width: 238px;
+  height: 34px;
+  overflow: hidden;
+  border-radius: 50% 50% 30% 30% / 70% 70% 30% 30%;
+}
+
+.visual-typewriter-container .vt-arm {
+  position: absolute;
+  bottom: 0;
+  width: 4px;
+  height: 44px;
+  background: linear-gradient(90deg, #7d7d7d, #eee, #6c6c6c);
+  transform-origin: 50% 100%;
+  transform: scaleY(0);
+}
+
+.visual-typewriter-container .vt-arm::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -2px;
+  width: 8px;
+  height: 7px;
+  background: #4a4a4a;
+}
+
+/* UI Controls */
+.visual-typewriter-container .vt-ui {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  z-index: 40;
+  padding: 0 10px;
+}
+
+.visual-typewriter-container .vt-ui button {
+  font: 700 12px 'Space Mono', monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 11px 18px;
+  border-radius: 999px;
+  border: 1.5px solid var(--vt-dark);
+  background: #f1e6d1;
+  color: var(--vt-dark);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.visual-typewriter-container .vt-ui button.vt-on {
+  background: var(--vt-dark);
+  color: #f1e6d1;
+}
+
+.visual-typewriter-container .vt-ui button:focus-visible {
+  outline: 3px solid var(--vt-or);
+  outline-offset: 2px;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .visual-typewriter-container .vt-cap,
+  .visual-typewriter-container .vt-key.vt-dn .vt-cap,
+  .visual-typewriter-container .vt-ui button {
+    transition: none !important;
+  }
+
+  .visual-typewriter-container .vt-arm {
+    transition: none !important;
+  }
+}
+
+/* Font loading - ensure Special Elite and Space Mono are available */
+@font-face {
+  font-family: 'Special Elite';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/specialelite/v13/47mFyzLHWNMXUjdRaQ.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Space Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/spacemono/v14/i7dMIFZifjKcF5UAWdDRYQ.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Space Mono';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/spacemono/v14/i7dMIFZifjKcF5UAWdDRYQ.woff2) format('woff2');
+}
+
+/* Responsive scaling - apply scale transform to fit container */
+@media (max-width: 1024px) {
+  .visual-typewriter-container .vt-fit {
+    transform: scale(0.87);
+  }
+}
+
+@media (max-width: 768px) {
+  .visual-typewriter-container .vt-fit {
+    transform: scale(0.75);
+  }
+
+  .visual-typewriter-container .vt-ui button {
+    padding: 9px 14px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 480px) {
+  .visual-typewriter-container .vt-fit {
+    transform: scale(0.6);
+  }
+}

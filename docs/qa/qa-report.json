@@ -1,0 +1,630 @@
+{
+  "startedAt": "2026-12-12T19:37:21.514Z",
+  "console": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "httpErrors": [],
+  "responsive": {
+    "320x740": {
+      "innerWidth": 320,
+      "scrollWidth": 305,
+      "bodyScrollWidth": 305,
+      "offenders": []
+    },
+    "360x780": {
+      "innerWidth": 360,
+      "scrollWidth": 345,
+      "bodyScrollWidth": 345,
+      "offenders": []
+    },
+    "390x844": {
+      "innerWidth": 390,
+      "scrollWidth": 375,
+      "bodyScrollWidth": 375,
+      "offenders": []
+    },
+    "768x1024": {
+      "innerWidth": 768,
+      "scrollWidth": 753,
+      "bodyScrollWidth": 753,
+      "offenders": []
+    },
+    "834x1112": {
+      "innerWidth": 834,
+      "scrollWidth": 819,
+      "bodyScrollWidth": 819,
+      "offenders": []
+    },
+    "1024x900": {
+      "innerWidth": 1024,
+      "scrollWidth": 1009,
+      "bodyScrollWidth": 1009,
+      "offenders": []
+    },
+    "1280x900": {
+      "innerWidth": 1280,
+      "scrollWidth": 1265,
+      "bodyScrollWidth": 1265,
+      "offenders": []
+    },
+    "1440x900": {
+      "innerWidth": 1440,
+      "scrollWidth": 1425,
+      "bodyScrollWidth": 1425,
+      "offenders": []
+    }
+  },
+  "desktop": {
+    "layout": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "scrollWidth": 1425,
+      "scrollHeight": 13822,
+      "h1Rect": {
+        "x": 72.5,
+        "y": 351.015625,
+        "width": 673.90625,
+        "height": 98.546875,
+        "top": 351.015625,
+        "right": 746.40625,
+        "bottom": 449.5625,
+        "left": 72.5
+      },
+      "bodyFont": "Inter, ui-sans-serif, system-ui, -apple-system, sans-serif",
+      "h1Font": "\"Cormorant Garamond\", \"Iowan Old Style\", Georgia, serif",
+      "monoFont": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, monospace",
+      "fonts": {
+        "cormorant": true,
+        "inter": true,
+        "plex": true
+      },
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "IEEEComSoc"
+        },
+        {
+          "tag": "H2",
+          "text": "From ridgelineto waveform."
+        },
+        {
+          "tag": "H3",
+          "text": "Technical talks"
+        },
+        {
+          "tag": "H3",
+          "text": "Hands-on workshops"
+        },
+        {
+          "tag": "H3",
+          "text": "Industry interaction"
+        },
+        {
+          "tag": "H3",
+          "text": "Beyond the technical"
+        },
+        {
+          "tag": "H2",
+          "text": "Written insignal & ink."
+        },
+        {
+          "tag": "H2",
+          "text": "Gatherings &signals."
+        },
+        {
+          "tag": "H3",
+          "text": "Phase Shift Event 2025"
+        },
+        {
+          "tag": "H3",
+          "text": "Moments between the sessions"
+        },
+        {
+          "tag": "H2",
+          "text": "The people behindthe signal."
+        },
+        {
+          "tag": "H3",
+          "text": "Varun Srinivas"
+        },
+        {
+          "tag": "H3",
+          "text": "Vedika Rajashekar"
+        },
+        {
+          "tag": "H3",
+          "text": "Chithkala Prabhakar"
+        },
+        {
+          "tag": "H3",
+          "text": "Habib ul Rehman Dhamnekar"
+        },
+        {
+          "tag": "H3",
+          "text": "Vedanth Jonnalagadda"
+        },
+        {
+          "tag": "H3",
+          "text": "Dr.Surendra H H"
+        },
+        {
+          "tag": "H2",
+          "text": "Our constellation"
+        },
+        {
+          "tag": "H2",
+          "text": "Our sponsors"
+        },
+        {
+          "tag": "H3",
+          "text": "Sujay's Dental Care"
+        },
+        {
+          "tag": "H3",
+          "text": "Ali caters"
+        },
+        {
+          "tag": "H3",
+          "text": "Kunafa King"
+        },
+        {
+          "tag": "H2",
+          "text": "Moments in frame"
+        },
+        {
+          "tag": "H2",
+          "text": "Become part ofthe network."
+        },
+        {
+          "tag": "H2",
+          "text": "Explore"
+        },
+        {
+          "tag": "H2",
+          "text": "Contact"
+        }
+      ]
+    },
+    "images": {
+      "count": 34,
+      "broken": [],
+      "webp": 33,
+      "eager": 0,
+      "withDimensions": 34,
+      "samples": [
+        {
+          "src": "http://localhost:5200/images/opt/comsoclogo-480.webp",
+          "w": 480,
+          "h": 480,
+          "loading": "lazy"
+        },
+        {
+          "src": "http://localhost:5200/images/opt/inaugration-480.webp",
+          "w": 432,
+          "h": 418,
+          "loading": "lazy"
+        },
+        {
+          "src": "http://localhost:5200/images/opt/arvr-oasis-480.webp",
+          "w": 432,
+          "h": 383,
+          "loading": "lazy"
+        },
+        {
+          "src": "http://localhost:5200/images/opt/pace-up-480.webp",
+          "w": 432,
+          "h": 189,
+          "loading": "lazy"
+        },
+        {
+          "src": "http://localhost:5200/images/opt/handover-480.webp",
+          "w": 432,
+          "h": 243,
+          "loading": "lazy"
+        },
+        {
+          "src": "http://localhost:5200/images/opt/chronoclash-480.webp",
+          "w": 432,
+          "h": 279,
+          "loading": "lazy"
+        }
+      ]
+    },
+    "performance": {
+      "resourceCount": 40,
+      "byType": {
+        "link": 2,
+        "script": 1,
+        "img": 34,
+        "other": 2,
+        "xmlhttprequest": 1
+      },
+      "decodedBytes": 1335258,
+      "transferBytes": 1205495,
+      "largest": [
+        {
+          "name": "index-RL4YS1gO.js",
+          "decoded": 413449,
+          "transfer": 413749,
+          "type": "script"
+        },
+        {
+          "name": "arvr-oasis-1400.webp",
+          "decoded": 61508,
+          "transfer": 61808,
+          "type": "img"
+        },
+        {
+          "name": "inaugration-1400.webp",
+          "decoded": 46512,
+          "transfer": 46812,
+          "type": "img"
+        },
+        {
+          "name": "index-DBBJHY9y.css",
+          "decoded": 43049,
+          "transfer": 43349,
+          "type": "link"
+        },
+        {
+          "name": "electrotitan-480.webp",
+          "decoded": 35750,
+          "transfer": 36050,
+          "type": "img"
+        },
+        {
+          "name": "treasurer-480.webp",
+          "decoded": 32904,
+          "transfer": 33204,
+          "type": "img"
+        },
+        {
+          "name": "circuit-sage-480.webp",
+          "decoded": 28524,
+          "transfer": 28824,
+          "type": "img"
+        },
+        {
+          "name": "chronoclash-2.0-480.webp",
+          "decoded": 27918,
+          "transfer": 28218,
+          "type": "img"
+        }
+      ],
+      "cls": 0.002911589596595293,
+      "lcp": 188,
+      "domContentLoaded": 127.90000000223517,
+      "loadEvent": 224,
+      "paints": [
+        {
+          "name": "first-paint",
+          "startTime": 156
+        },
+        {
+          "name": "first-contentful-paint",
+          "startTime": 156
+        }
+      ]
+    }
+  },
+  "tablet": {
+    "images": {
+      "count": 34,
+      "broken": [],
+      "webp": 33,
+      "eager": 0,
+      "withDimensions": 34,
+      "samples": [
+        {
+          "src": "http://localhost:5200/images/opt/comsoclogo-480.webp",
+          "w": 667,
+          "h": 667,
+          "loading": "lazy"
+        },
+        {
+          "src": "http://localhost:5200/images/opt/inaugration-480.webp",
+          "w": 275,
+          "h": 266,
+          "loading": "lazy"
+        },
+        {
+          "src": "http://localhost:5200/images/opt/arvr-oasis-480.webp",
+          "w": 275,
+          "h": 244,
+          "loading": "lazy"
+        },
+        {
+          "src": "http://localhost:5200/images/opt/pace-up-480.webp",
+          "w": 275,
+          "h": 120,
+          "loading": "lazy"
+        },
+        {
+          "src": "http://localhost:5200/images/opt/handover-480.webp",
+          "w": 275,
+          "h": 154,
+          "loading": "lazy"
+        },
+        {
+          "src": "http://localhost:5200/images/opt/chronoclash-480.webp",
+          "w": 275,
+          "h": 177,
+          "loading": "lazy"
+        }
+      ]
+    }
+  },
+  "mobile": {
+    "layout": {
+      "viewport": [
+        390,
+        844
+      ],
+      "scrollWidth": 390,
+      "toggleRect": {
+        "x": 326,
+        "y": 16,
+        "width": 44,
+        "height": 44,
+        "top": 16,
+        "right": 370,
+        "bottom": 60,
+        "left": 326
+      },
+      "heroRect": {
+        "x": 20,
+        "y": 263.375,
+        "width": 350,
+        "height": 88.46875,
+        "top": 263.375,
+        "right": 370,
+        "bottom": 351.84375,
+        "left": 20
+      },
+      "illustrationVisible": false
+    },
+    "menu": {
+      "open": true,
+      "focusInside": true,
+      "bodyLocked": true,
+      "expanded": "true"
+    },
+    "menuAfterEscape": {
+      "open": false,
+      "bodyLocked": false,
+      "focusToggle": true
+    },
+    "lightbox": {
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "top": 0,
+        "right": 390,
+        "bottom": 844,
+        "left": 0
+      },
+      "imageRect": {
+        "x": 60,
+        "y": 257.921875,
+        "width": 269.984375,
+        "height": 261.65625,
+        "top": 257.921875,
+        "right": 329.984375,
+        "bottom": 519.578125,
+        "left": 60
+      },
+      "scrollWidth": 390,
+      "bodyLocked": true
+    },
+    "images": {
+      "count": 34,
+      "broken": [],
+      "webp": 33,
+      "eager": 0,
+      "withDimensions": 34,
+      "samples": [
+        {
+          "src": "http://localhost:5200/images/opt/comsoclogo-480.webp",
+          "w": 312,
+          "h": 312,
+          "loading": "lazy"
+        },
+        {
+          "src": "http://localhost:5200/images/opt/inaugration-480.webp",
+          "w": 194,
+          "h": 188,
+          "loading": "lazy"
+        },
+        {
+          "src": "http://localhost:5200/images/opt/arvr-oasis-480.webp",
+          "w": 194,
+          "h": 173,
+          "loading": "lazy"
+        },
+        {
+          "src": "http://localhost:5200/images/opt/pace-up-480.webp",
+          "w": 194,
+          "h": 85,
+          "loading": "lazy"
+        },
+        {
+          "src": "http://localhost:5200/images/opt/handover-480.webp",
+          "w": 194,
+          "h": 109,
+          "loading": "lazy"
+        },
+        {
+          "src": "http://localhost:5200/images/opt/chronoclash-480.webp",
+          "w": 194,
+          "h": 125,
+          "loading": "lazy"
+        }
+      ]
+    }
+  },
+  "reduced": {
+    "storyHeight": 960.09375,
+    "viewportHeight": 900,
+    "storyIsSticky": false,
+    "charactersRendered": 0,
+    "fullTextVisible": true,
+    "countVisible": false,
+    "caretAnimation": null,
+    "ray": {
+      "elapsed": 389,
+      "eventsTop": 80.296875,
+      "bodyLocked": false
+    }
+  },
+  "ray": {
+    "coverAt": 87,
+    "revealSeen": true,
+    "doneAt": 1231,
+    "hash": "#events",
+    "eventsTop": 80.125,
+    "bodyLocked": false,
+    "activeNav": "Events"
+  },
+  "typewriter": {
+    "snapshots": [
+      {
+        "offset": 0,
+        "count": 0,
+        "typed": 0,
+        "total": 384,
+        "caret": {
+          "x": 651.09375,
+          "y": 275.78125,
+          "width": 2,
+          "height": 29,
+          "top": 275.78125,
+          "right": 653.09375,
+          "bottom": 304.78125,
+          "left": 651.09375
+        },
+        "card": {
+          "x": 618.09375,
+          "y": 172.015625,
+          "width": 734.40625,
+          "height": 556.21875,
+          "top": 172.015625,
+          "right": 1352.5,
+          "bottom": 728.234375,
+          "left": 618.09375
+        }
+      },
+      {
+        "offset": 280,
+        "count": 112,
+        "typed": 112,
+        "total": 384,
+        "caret": {
+          "x": 1124.09375,
+          "y": 302.70068359375,
+          "width": 2,
+          "height": 29,
+          "top": 302.70068359375,
+          "right": 1126.09375,
+          "bottom": 331.70068359375,
+          "left": 1124.09375
+        },
+        "card": {
+          "x": 618.09375,
+          "y": 171.890625,
+          "width": 734.40625,
+          "height": 556.21875,
+          "top": 171.890625,
+          "right": 1352.5,
+          "bottom": 728.109375,
+          "left": 618.09375
+        }
+      },
+      {
+        "offset": 560,
+        "count": 261,
+        "typed": 261,
+        "total": 384,
+        "caret": {
+          "x": 1023.09375,
+          "y": 445.7451477050781,
+          "width": 2,
+          "height": 29,
+          "top": 445.7451477050781,
+          "right": 1025.09375,
+          "bottom": 474.7451477050781,
+          "left": 1023.09375
+        },
+        "card": {
+          "x": 618.09375,
+          "y": 171.890625,
+          "width": 734.40625,
+          "height": 556.21875,
+          "top": 171.890625,
+          "right": 1352.5,
+          "bottom": 728.109375,
+          "left": 618.09375
+        }
+      },
+      {
+        "offset": 840,
+        "count": 384,
+        "typed": 384,
+        "total": 384,
+        "caret": {
+          "x": 1129.09375,
+          "y": 551.78955078125,
+          "width": 2,
+          "height": 29,
+          "top": 551.78955078125,
+          "right": 1131.09375,
+          "bottom": 580.78955078125,
+          "left": 1129.09375
+        },
+        "card": {
+          "x": 618.09375,
+          "y": 171.890625,
+          "width": 734.40625,
+          "height": 556.21875,
+          "top": 171.890625,
+          "right": 1352.5,
+          "bottom": 728.109375,
+          "left": 618.09375
+        }
+      }
+    ],
+    "monotonic": true,
+    "counterMatchesInk": true,
+    "cardStable": true,
+    "caretInside": true
+  },
+  "gallery": {
+    "allCount": 20,
+    "technicalCount": 12,
+    "triggerId": "inauguration",
+    "counterBefore": "1 / 20",
+    "counterAfter": "2 / 20",
+    "focusInside": true,
+    "trapped": true,
+    "dialogGone": true,
+    "focusRestored": "inauguration",
+    "bodyUnlocked": true
+  },
+  "data": {
+    "missing": [],
+    "found": 16,
+    "total": 16,
+    "galleryItems": 20
+  },
+  "performance": {},
+  "axe": {
+    "desktop-page": [],
+    "desktop-lightbox": [],
+    "mobile-menu": [],
+    "mobile-page": []
+  },
+  "finishedAt": "2026-12-12T19:38:23.566Z"
+}

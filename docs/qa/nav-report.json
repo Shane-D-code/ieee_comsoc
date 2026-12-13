@@ -1,0 +1,115 @@
+{
+  "nav": {
+    "About": {
+      "hash": "#about",
+      "top": 80,
+      "active": "About",
+      "locked": false,
+      "scrollY": 820
+    },
+    "Events": {
+      "hash": "#events",
+      "top": 80,
+      "active": "Events",
+      "locked": false,
+      "scrollY": 3905
+    },
+    "Team": {
+      "hash": "#team",
+      "top": 80,
+      "active": "Team",
+      "locked": false,
+      "scrollY": 5934
+    },
+    "Sponsors": {
+      "hash": "#sponsors",
+      "top": 80,
+      "active": "Sponsors",
+      "locked": false,
+      "scrollY": 9513
+    },
+    "Gallery": {
+      "hash": "#gallery",
+      "top": 80,
+      "active": "Gallery",
+      "locked": false,
+      "scrollY": 10387
+    },
+    "Join": {
+      "hash": "#contact",
+      "top": 80,
+      "active": "Join",
+      "locked": false,
+      "scrollY": 12544
+    },
+    "Home": {
+      "hash": "#home",
+      "top": 0,
+      "active": null,
+      "scrollY": 0
+    },
+    "Explore": {
+      "hash": "#about",
+      "top": 80
+    }
+  },
+  "ray": {
+    "timeline": {
+      "coverMid": 180,
+      "totalMs": 1759
+    },
+    "before": {
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "scrollY": 0,
+      "height": 13839
+    },
+    "midCover": {
+      "clip": "polygon(-31.2207% 0%, 4.27736% 0%, -11.3244% 100%, -46.8225% 100%)",
+      "width": 1440,
+      "clientWidth": 1440
+    },
+    "midReveal": {
+      "clip": "polygon(105.923% 0%, 125.608% 0%, 115.412% 100%, 95.727% 100%)",
+      "width": 1440,
+      "clientWidth": 1440
+    },
+    "after": {
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "scrollY": 5934,
+      "height": 13839,
+      "teamTop": 80
+    }
+  },
+  "mobile": {
+    "menuNavigate": {
+      "menuOpen": false,
+      "hash": "#sponsors",
+      "top": 80,
+      "active": "Sponsors",
+      "locked": false,
+      "focusToggle": false
+    }
+  },
+  "deepLink": {
+    "hash": "#team",
+    "top": 80,
+    "active": "Team"
+  },
+  "skipLink": {
+    "skipFocused": {
+      "text": "Skip to content",
+      "transform": "matrix(1, 0, 0, 1, 0, -66.525)"
+    },
+    "skipTarget": {
+      "id": "main",
+      "tag": "MAIN"
+    }
+  },
+  "swipe": {
+    "beforeSwipe": "1 / 20",
+    "afterSwipe": "2 / 20",
+    "dialogGone": true
+  }
+}
