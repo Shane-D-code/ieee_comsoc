@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { PAPER } from './ribbon'
 
 /**
  * Printed on the ribbon, listed from the printer slot outwards. Four frames leave
@@ -20,6 +21,9 @@ const HEIGHT = 2880
 const FIRST_FRAME = 0.075
 const FRAME_STEP = 0.178
 const FRAME_HEIGHT = 0.16
+/** Red margin down each side, punched with sprocket holes like the strip below. */
+const MARGIN = 66
+const HOLE = { width: 28, height: 24, pitch: 52, inset: 18 }
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -46,21 +50,33 @@ export async function createPaperTexture(): Promise<THREE.CanvasTexture> {
     const image = result.value
     const top = Math.round((FIRST_FRAME + index * FRAME_STEP) * HEIGHT)
     const height = Math.round(FRAME_HEIGHT * HEIGHT)
-    // object-fit: cover
-    const scale = Math.max(WIDTH / image.width, height / image.height)
-    const sw = WIDTH / scale
+    // object-fit: cover, inside the film margins
+    const frameWidth = WIDTH - MARGIN * 2
+    const scale = Math.max(frameWidth / image.width, height / image.height)
+    const sw = frameWidth / scale
     const sh = height / scale
-    context.drawImage(image, (image.width - sw) / 2, (image.height - sh) / 2, sw, sh, 0, top, WIDTH, height)
+    context.fillStyle = '#2a0302'
+    context.fillRect(MARGIN - 6, top - 6, frameWidth + 12, height + 12)
+    context.drawImage(image, (image.width - sw) / 2, (image.height - sh) / 2, sw, sh, MARGIN, top, frameWidth, height)
 
-    const pixels = context.getImageData(0, top, WIDTH, height)
+    const pixels = context.getImageData(MARGIN, top, frameWidth, height)
     const data = pixels.data
     for (let i = 0; i < data.length; i += 4) {
       const lum = (data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114) / 255
       const tone = Math.min(1, Math.max(0, (lum - 0.5) * 1.3 + 0.5))
       for (let c = 0; c < 3; c += 1) data[i + c] = DARK[c] + (INK[c] - DARK[c]) * tone
     }
-    context.putImageData(pixels, 0, top)
+    context.putImageData(pixels, MARGIN, top)
   })
+
+  context.fillStyle = PAPER
+  for (let y = 12; y < HEIGHT; y += HOLE.pitch) {
+    for (const x of [HOLE.inset, WIDTH - HOLE.inset - HOLE.width]) {
+      context.beginPath()
+      context.roundRect(x, y, HOLE.width, HOLE.height, 6)
+      context.fill()
+    }
+  }
 
   const texture = new THREE.CanvasTexture(canvas)
   texture.flipY = false // glTF UV convention: canvas top = printer slot end
