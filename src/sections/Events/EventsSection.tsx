@@ -3,6 +3,7 @@ import { ArrowUpRight, CalendarDays, Clock, MapPin, Ticket } from 'lucide-react'
 import { featuredEvent } from '../../data/events'
 import { galleryImages } from '../../data/gallery'
 import ResponsiveImage from '../../components/media/ResponsiveImage'
+import PrinterStage from '../../components/printer/PrinterStage'
 import type { NavTarget } from '../../data/navigation'
 
 const PREVIEW_IDS = [
@@ -133,24 +134,29 @@ export default function EventsSection({ onNavigate }: EventsSectionProps) {
           </div>
         </motion.article>
 
-        <div className="mt-16 flex flex-col gap-5 border-t border-[#D9CFC0] pt-10 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="section-label">From the archive</p>
-            <h3 className="mt-4 font-display text-3xl leading-tight text-[#1B3157] md:text-4xl">
-              Moments between the sessions
-            </h3>
+        <div className="mt-16 grid items-center gap-8 border-t border-[#D9CFC0] pt-10 md:grid-cols-[0.8fr_1.2fr]">
+          <div className="flex flex-col items-start gap-6">
+            <div>
+              <p className="section-label">From the archive</p>
+              <h3 className="mt-4 font-display text-3xl leading-tight text-[#1B3157] md:text-4xl lg:text-5xl">
+                Moments between the sessions
+              </h3>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('gallery')}
+              className="group inline-flex items-center gap-2 border-b border-[#1B3157]/35 pb-1.5 font-mono text-[0.62rem] uppercase tracking-[0.2em] text-[#1B3157] transition-colors hover:border-[#1B3157]"
+            >
+              Browse {galleryImages.length} archive moments
+              <ArrowUpRight
+                className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => onNavigate('gallery')}
-            className="group inline-flex items-center gap-2 self-start border-b border-[#1B3157]/35 pb-1.5 font-mono text-[0.62rem] uppercase tracking-[0.2em] text-[#1B3157] transition-colors hover:border-[#1B3157] sm:self-auto"
-          >
-            Browse {galleryImages.length} archive moments
-            <ArrowUpRight
-              className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-              aria-hidden="true"
-            />
-          </button>
+          <div className="mx-auto w-full max-w-[600px] md:mr-0">
+            <PrinterStage />
+          </div>
         </div>
 
         <ul className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
