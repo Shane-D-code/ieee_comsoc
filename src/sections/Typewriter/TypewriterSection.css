@@ -1,0 +1,63 @@
+/*
+ * The note on one side, the typewriter on the other. The pinned stage is one
+ * screen tall and the machine is scaled into its own cell, so nothing runs
+ * under the navigation or off the side.
+ */
+.story-stage {
+  --story-nav: 76px;
+  padding: calc(var(--story-nav) + 0.75rem) 0 1rem;
+}
+
+.story-stage--pinned {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  min-height: min(460px, 100svh);
+}
+
+.story-grid {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.75rem;
+  height: 100%;
+  text-align: center;
+}
+
+.story-machine {
+  min-width: 0;
+  min-height: 0;
+}
+
+.story-stage:not(.story-stage--pinned) .story-machine {
+  height: 70vh;
+}
+
+.story-lede,
+.story-break {
+  display: none;
+}
+
+/* Side by side: wide screens, and phones held sideways */
+@media (min-width: 1024px), (orientation: landscape) and (max-height: 600px) {
+  .story-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 2.5rem;
+    text-align: left;
+  }
+
+  .story-intro {
+    align-self: center;
+  }
+
+  .story-break {
+    display: inline;
+  }
+}
+
+@media (min-width: 1024px) and (min-height: 601px) {
+  .story-lede {
+    display: block;
+  }
+}

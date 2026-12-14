@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import type { TypewriterConfig, KeyMap, TypewriterState } from './types'
+import { useCallback, useEffect, useRef, type RefObject } from 'react'
+import type { TypewriterConfig, KeyMap } from './types'
 import type { MotionValue } from 'motion/react'
 
 /** Default typewriter configuration matching the original HTML */
@@ -14,19 +14,11 @@ export const DEFAULT_CONFIG: TypewriterConfig = {
 }
 
 /** Story content for the scroll-driven experience */
-export const SCROLL_STORY = `The IEEE Communication Society at BMS College of Engineering
+export const SCROLL_STORY = `The IEEE Communication Society at BMS College of Engineering is a community built around signals, systems, and ideas.
 
-is a community built around signals, systems, and ideas.
+We bring together students drawn to wireless communications, networking, IoT, and emerging technologies — learning by building, questioning, and sharing.
 
-We bring together students drawn to wireless communications,
-
-networking, IoT, and emerging technologies —
-
-learning by building, questioning, and sharing.
-
-From workshops and technical talks to hackathons and conversations,
-
-we connect minds and advance technology, together.`
+From workshops and technical talks to hackathons and conversations, we connect minds and advance technology, together.`
 
 /** Key layout matching the original HTML - detected from photograph */
 const KEY_ROWS = [
@@ -142,7 +134,7 @@ function wrapText(text: string, charsPerLine: number): string[] {
 /**
  * Initialize Web Audio API for sound effects
  */
-function initAudio(): AudioContext {
+export function initAudio(): AudioContext {
   const AudioContextClass = window.AudioContext || (window as typeof window & { webkitAudioContext: typeof AudioContext }).webkitAudioContext
   const ac = new AudioContextClass()
 
@@ -212,11 +204,31 @@ function playBell(ac: AudioContext): void {
  * Scroll progress phases for the typewriter experience
  */
 export const SCROLL_PHASES = {
-  SETTLE: { start: 0, end: 0.1 },       // 0-10%: Typewriter settles
-  PAPER_FEED: { start: 0.1, end: 0.25 }, // 10-25%: Paper feeds into position
-  PRINTING: { start: 0.25, end: 0.8 },   // 25-80%: Story prints progressively
-  COMPLETE: { start: 0.8, end: 1.0 },    // 80-100%: Final reveal
+  PAPER_FEED: { start: 0, end: 0.14 },   // Paper feeds into position
+  PRINTING: { start: 0.14, end: 0.85 },  // Story prints progressively
 } as const
+
+/** Every glyph of the wrapped story, with the line it belongs to. */
+const STORY_GLYPHS = wrapText(SCROLL_STORY, DEFAULT_CONFIG.charsPerLine).flatMap(
+  (line, lineIndex) => Array.from(line, (char) => ({ char, lineIndex })),
+)
+export const STORY_LENGTH = STORY_GLYPHS.length
+
+/** Number of story glyphs on the paper at a given scroll progress. */
+export function printedCount(progress: number): number {
+  const { start, end } = SCROLL_PHASES.PRINTING
+  const t = Math.min(1, Math.max(0, (progress - start) / (end - start)))
+  return Math.round(t * STORY_LENGTH)
+}
+
+function createChar(char: string): HTMLSpanElement {
+  const span = document.createElement('span')
+  span.className = 'vt-char'
+  span.textContent = char === ' ' ? '\u00a0' : char
+  span.style.opacity = (0.72 + Math.random() * 0.26).toFixed(2)
+  span.style.transform = `translateY(${(Math.random() - 0.5) * 1.4}px) rotate(${(Math.random() - 0.5) * 1.6}deg)`
+  return span
+}
 
 /**
  * Custom hook for the scroll-driven visual typewriter
@@ -227,33 +239,21 @@ export const SCROLL_PHASES = {
 export function useScrollTypewriter(
   scrollProgress: MotionValue<number> | number, // 0 to 1
   config: TypewriterConfig = DEFAULT_CONFIG,
-  reducedMotion: boolean = false
+  reducedMotion: boolean = false,
+  audioContextRef: RefObject<AudioContext | null>,
+  soundEnabled: boolean = false,
 ) {
   const stageRef = useRef<HTMLDivElement>(null)
   const sheetRef = useRef<HTMLDivElement>(null)
   const textRef = useRef<HTMLDivElement>(null)
   const keysRef = useRef<HTMLDivElement>(null)
   const typebarRef = useRef<HTMLDivElement>(null)
-  const fitRef = useRef<HTMLDivElement>(null)
-  const wrapRef = useRef<HTMLDivElement>(null)
-
-  const [state, setState] = useState<TypewriterState>({
-    currentPage: 'story',
-    isTyping: false,
-    soundEnabled: false,
-    reducedMotion,
-  })
 
   const keyMapRef = useRef<KeyMap>({})
-  const audioContextRef = useRef<AudioContext | null>(null)
   const lineElRef = useRef<HTMLDivElement | null>(null)
   const shakeTimeoutRef = useRef<number | null>(null)
-  const resizeTimeoutRef = useRef<number | null>(null)
-  
-  // Track which characters have been "printed" to avoid re-triggering animations
-  const printedCharsRef = useRef<Set<number>>(new Set())
-  const lastLineCountRef = useRef(0)
-  const lastCharIndexRef = useRef(-1)
+  /** How many story glyphs are currently on the paper. */
+  const printedRef = useRef(0)
 
   // Initialize key map when keys container is available
   useEffect(() => {
@@ -262,32 +262,11 @@ export function useScrollTypewriter(
     }
   }, [config])
 
-  // Handle resize - scale the typewriter to fit viewport
-  useEffect(() => {
-    const resize = () => {
-      if (!fitRef.current) return
-      const scale = Math.min(
-        (window.innerWidth - 20) / config.imageWidth,
-        2.4,
-        window.innerHeight * 0.9 / 662
-      )
-      fitRef.current.style.transform = `translateX(-50%) scale(${scale.toFixed(3)})`
-    }
-
-    // Debounce resize
-    const handleResize = () => {
-      if (resizeTimeoutRef.current) window.clearTimeout(resizeTimeoutRef.current)
-      resizeTimeoutRef.current = window.setTimeout(resize, 50)
-    }
-
-    window.addEventListener('resize', handleResize)
-    resize()
-
-    return () => {
-      window.removeEventListener('resize', handleResize)
-      if (resizeTimeoutRef.current) window.clearTimeout(resizeTimeoutRef.current)
-    }
-  }, [config.imageWidth])
+  /** The audio context to play through, or null while sound is off. */
+  const audio = useCallback(
+    () => (soundEnabled ? audioContextRef.current : null),
+    [soundEnabled, audioContextRef],
+  )
 
   // Create a new line element
   const newLine = useCallback((first = false) => {
@@ -298,13 +277,14 @@ export function useScrollTypewriter(
     lineElRef.current = line
 
     if (!first && !reducedMotion) {
-      playBell(audioContextRef.current!)
+      const ac = audio()
+      if (ac) playBell(ac)
       line.animate(
         [{ transform: 'translateY(22px)' }, { transform: 'translateY(0)' }],
         { duration: 170, easing: 'ease-out' }
       )
     }
-  }, [reducedMotion])
+  }, [reducedMotion, audio])
 
   // Trigger key press animation and typebar strike
   const hitKey = useCallback(
@@ -317,9 +297,8 @@ export function useScrollTypewriter(
       setTimeout(() => keyInfo.element.classList.remove('vt-dn'), 75)
 
       // Sound
-      if (state.soundEnabled && audioContextRef.current) {
-        playClick(audioContextRef.current, char === ' ')
-      }
+      const ac = audio()
+      if (ac) playClick(ac, char === ' ')
 
       if (reducedMotion) return
 
@@ -354,250 +333,93 @@ export function useScrollTypewriter(
         }, 45)
       }
     },
-    [state.soundEnabled, reducedMotion]
+    [audio, reducedMotion]
   )
 
-  // Type a single character (for manual/keyboard input)
+  // Type a single character (keyboard input)
   const typeChar = useCallback(
     (char: string) => {
       if (!lineElRef.current) newLine(true)
       if (lineElRef.current && lineElRef.current.children.length >= config.charsPerLine) {
         newLine()
       }
-
-      const span = document.createElement('span')
-      span.className = 'vt-char'
-      span.textContent = char === ' ' ? '\u00a0' : char
-      span.style.opacity = (0.72 + Math.random() * 0.26).toFixed(2)
-      span.style.transform = `translateY(${(Math.random() - 0.5) * 1.4}px) rotate(${(Math.random() - 0.5) * 1.6}deg)`
+      const span = createChar(char)
+      span.dataset.free = 'true'
       lineElRef.current?.appendChild(span)
-
       hitKey(char)
     },
     [config.charsPerLine, hitKey, newLine]
   )
 
-  // Toggle sound
-  const toggleSound = useCallback(() => {
-    if (!audioContextRef.current) {
-      audioContextRef.current = initAudio()
-    }
-    audioContextRef.current.resume()
-    setState((prev) => {
-      const enabled = !prev.soundEnabled
-      return { ...prev, soundEnabled: enabled }
-    })
-  }, [])
-
-  // Handle free typing when idle (keyboard input)
+  // Visitors can type on the machine while it is on screen. Form fields,
+  // controls and the Space/Enter keys are left to the page.
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (
-        e.ctrlKey ||
-        e.metaKey ||
-        e.altKey ||
-        (e.target instanceof HTMLButtonElement && e.key === ' ')
-      )
-        return
-
-      if (e.key === 'Enter') {
-        newLine()
-        e.preventDefault()
-      } else if (e.key.length === 1) {
-        typeChar(e.key)
-        e.preventDefault()
-      }
+      if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1 || e.key === ' ') return
+      if (e.target !== document.body) return
+      const box = stageRef.current?.getBoundingClientRect()
+      if (!box || box.bottom < window.innerHeight * 0.5 || box.top > window.innerHeight * 0.5) return
+      typeChar(e.key)
+      e.preventDefault()
     }
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [newLine, typeChar])
+  }, [typeChar])
 
-  // Helper to run the scroll-driven animation logic
+  // Bring the paper in line with the scroll position, in either direction
   const applyScrollProgress = useCallback((progress: number) => {
-    if (reducedMotion) return
+    const sheet = sheetRef.current
+    const text = textRef.current
+    if (!sheet || !text) return
 
-    const { SETTLE, PAPER_FEED, PRINTING, COMPLETE } = SCROLL_PHASES
+    const { PAPER_FEED } = SCROLL_PHASES
+    const value = reducedMotion ? 1 : progress
+    const feed = Math.min(1, Math.max(0, value / PAPER_FEED.end))
+    // Keep a strip of paper showing so the machine never looks empty
+    sheet.style.transform = `translateY(${(1 - feed) * 72}%)`
 
-    // Phase 1: Settle (0-10%) - Typewriter enters
-    if (progress < SETTLE.end) {
-      const settleProgress = progress / SETTLE.end
-      if (stageRef.current) {
-        stageRef.current.style.transform = `translateY(${60 * (1 - settleProgress)}%)`
-        stageRef.current.style.opacity = String(settleProgress)
-      }
-      // Reset paper position
-      if (sheetRef.current) {
-        sheetRef.current.style.transform = 'translateY(100%)'
-      }
-      if (textRef.current) {
-        textRef.current.innerHTML = ''
-        lineElRef.current = null
-        printedCharsRef.current.clear()
-        lastCharIndexRef.current = -1
-        lastLineCountRef.current = 0
-      }
-      return
+    const target = printedCount(value)
+    let printed = printedRef.current
+    if (target === printed) return
+    text.querySelectorAll('[data-free]').forEach((el) => el.remove())
+
+    while (printed > target) {
+      printed -= 1
+      const line = text.children[STORY_GLYPHS[printed].lineIndex]
+      line?.lastElementChild?.remove()
     }
-
-    // Phase 2: Paper Feed (10-25%) - Paper feeds in
-    if (progress < PAPER_FEED.end) {
-      const paperProgress = (progress - PAPER_FEED.start) / (PAPER_FEED.end - PAPER_FEED.start)
-      if (stageRef.current) {
-        stageRef.current.style.transform = 'none'
-        stageRef.current.style.opacity = '1'
+    // Only the most recent few strikes animate and click
+    const strikeFrom = target - 3
+    while (printed < target) {
+      const { char, lineIndex } = STORY_GLYPHS[printed]
+      while (text.children.length <= lineIndex) {
+        newLine(text.children.length === 0 || printed < strikeFrom)
       }
-      if (sheetRef.current) {
-        // Paper feeds from bottom (100%) to top (0%)
-        const translateY = 100 * (1 - paperProgress)
-        sheetRef.current.style.transform = `translateY(${translateY}%)`
-      }
-      // Ensure text is cleared during paper feed
-      if (textRef.current && textRef.current.children.length === 0) {
-        lineElRef.current = null
-        printedCharsRef.current.clear()
-        lastCharIndexRef.current = -1
-        lastLineCountRef.current = 0
-      }
-      return
+      text.children[lineIndex].appendChild(createChar(char))
+      if (printed >= strikeFrom && !reducedMotion) hitKey(char)
+      printed += 1
     }
-
-    // Phase 3: Printing (25-80%) - Print story character by character
-    if (progress < PRINTING.end) {
-      // Ensure paper is fully in position
-      if (sheetRef.current) {
-        sheetRef.current.style.transform = 'translateY(0%)'
-      }
-      if (stageRef.current) {
-        stageRef.current.style.transform = 'none'
-        stageRef.current.style.opacity = '1'
-      }
-
-      // Ensure first line exists
-      if (!lineElRef.current) {
-        newLine(true)
-      }
-
-      // Calculate how many characters should be printed based on scroll progress
-      const printProgress = (progress - PRINTING.start) / (PRINTING.end - PRINTING.start)
-      const wrappedLines = wrapText(SCROLL_STORY, config.charsPerLine)
-      const totalChars = wrappedLines.join('\n').length
-      const targetCharCount = Math.floor(printProgress * totalChars)
-
-      // Print characters up to targetCharCount
-      let charIndex = 0
-      for (let lineIdx = 0; lineIdx < wrappedLines.length; lineIdx++) {
-        const line = wrappedLines[lineIdx]
-        for (let charIdx = 0; charIdx < line.length; charIdx++) {
-          if (charIndex >= targetCharCount) break
-          
-          // Only print if not already printed
-          if (!printedCharsRef.current.has(charIndex)) {
-            const char = line[charIdx]
-            
-            // Check if we need a new line
-            if (lineElRef.current && lineElRef.current.children.length >= config.charsPerLine) {
-              newLine()
-            }
-            
-            // Create and append character
-            const span = document.createElement('span')
-            span.className = 'vt-char'
-            span.textContent = char === ' ' ? '\u00a0' : char
-            span.style.opacity = (0.72 + Math.random() * 0.26).toFixed(2)
-            span.style.transform = `translateY(${(Math.random() - 0.5) * 1.4}px) rotate(${(Math.random() - 0.5) * 1.6}deg)`
-            lineElRef.current?.appendChild(span)
-            
-            // Trigger key animation
-            hitKey(char)
-            
-            printedCharsRef.current.add(charIndex)
-            lastCharIndexRef.current = charIndex
-          }
-          charIndex++
-        }
-        if (charIndex >= targetCharCount) break
-        
-        // Add newline between lines (but not after the last line)
-        if (lineIdx < wrappedLines.length - 1) {
-          charIndex++ // Account for newline character
-        }
-      }
-
-      // Update line count
-      lastLineCountRef.current = wrappedLines.length
-      return
-    }
-
-    // Phase 4: Complete (80-100%) - Final reveal
-    if (progress >= COMPLETE.start) {
-      // Ensure everything is fully printed
-      if (sheetRef.current) {
-        sheetRef.current.style.transform = 'translateY(0%)'
-      }
-      if (stageRef.current) {
-        stageRef.current.style.transform = 'none'
-        stageRef.current.style.opacity = '1'
-      }
-      
-      // Ensure all characters are printed
-      const wrappedLines = wrapText(SCROLL_STORY, config.charsPerLine)
-      let charIndex = 0
-      for (let lineIdx = 0; lineIdx < wrappedLines.length; lineIdx++) {
-        const line = wrappedLines[lineIdx]
-        for (let charIdx = 0; charIdx < line.length; charIdx++) {
-          if (!printedCharsRef.current.has(charIndex)) {
-            if (!lineElRef.current) newLine(true)
-            if (lineElRef.current && lineElRef.current.children.length >= config.charsPerLine) {
-              newLine()
-            }
-            
-            const char = line[charIdx]
-            const span = document.createElement('span')
-            span.className = 'vt-char'
-            span.textContent = char === ' ' ? '\u00a0' : char
-            span.style.opacity = (0.72 + Math.random() * 0.26).toFixed(2)
-            span.style.transform = `translateY(${(Math.random() - 0.5) * 1.4}px) rotate(${(Math.random() - 0.5) * 1.6}deg)`
-            lineElRef.current?.appendChild(span)
-            
-            printedCharsRef.current.add(charIndex)
-          }
-          charIndex++
-        }
-        if (lineIdx < wrappedLines.length - 1) {
-          charIndex++
-        }
-      }
-    }
-  }, [config.charsPerLine, hitKey, newLine, reducedMotion])
+    // Drop lines that are now below the last printed glyph
+    const lastLine = target === 0 ? -1 : STORY_GLYPHS[target - 1].lineIndex
+    while (text.children.length > lastLine + 1) text.lastElementChild?.remove()
+    lineElRef.current = text.lastElementChild as HTMLDivElement | null
+    printedRef.current = target
+  }, [hitKey, newLine, reducedMotion])
 
   // Handle scroll progress - works with both MotionValue and plain number
   useEffect(() => {
-    // If it's a MotionValue, use useMotionValueEvent pattern
     if (typeof scrollProgress === 'object' && 'on' in scrollProgress) {
-      const motionValue = scrollProgress as MotionValue<number>
-      
-      // Initial application
-      applyScrollProgress(motionValue.get())
-      
-      // Subscribe to changes
-      const unsubscribe = motionValue.on('change', (latest: number) => {
-        applyScrollProgress(latest)
-      })
-      
-      return () => unsubscribe()
-    } else {
-      // Plain number - just apply once (will re-run when number changes)
-      applyScrollProgress(scrollProgress as number)
+      applyScrollProgress(scrollProgress.get())
+      return scrollProgress.on('change', applyScrollProgress)
     }
+    applyScrollProgress(scrollProgress)
   }, [scrollProgress, applyScrollProgress])
 
   // Cleanup on unmount
   useEffect(() => {
     return () => {
       if (shakeTimeoutRef.current) window.clearTimeout(shakeTimeoutRef.current)
-      if (resizeTimeoutRef.current) window.clearTimeout(resizeTimeoutRef.current)
-      if (audioContextRef.current) audioContextRef.current.close()
     }
   }, [])
 
@@ -608,11 +430,7 @@ export function useScrollTypewriter(
       text: textRef,
       keys: keysRef,
       typebar: typebarRef,
-      fit: fitRef,
-      wrap: wrapRef,
     },
-    state,
-    toggleSound,
     typeChar,
     newLine,
   }

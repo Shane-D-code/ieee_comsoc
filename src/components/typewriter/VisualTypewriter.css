@@ -10,55 +10,28 @@
   --vt-or: #c69a61;
 }
 
-/* Main container - relative positioning for section integration */
+/* Fills whatever box the layout gives it; the machine is scaled to fit inside */
 .visual-typewriter-container {
   position: relative;
   width: 100%;
-  max-width: 576px;
-  margin: 0 auto;
-  /* Aspect ratio: 576/882 ≈ 0.653 */
-  aspect-ratio: 576 / 882;
-  min-height: 400px;
+  height: 100%;
 }
 
-/* Internal fixed-size stage - matches original 576x882 */
+/* The 576x816 machine, centred and scaled by VisualTypewriter.tsx */
 .visual-typewriter-container .vt-fit {
-  position: relative;
+  position: absolute;
+  left: 50%;
+  top: 50%;
   width: 576px;
-  height: 882px;
-  transform-origin: 50% 100%;
-  /* Scale to fit container */
-  transform: scale(1);
-}
-
-/* Paper grain overlay */
-.visual-typewriter-container .vt-grain {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 30;
-  opacity: 0.14;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .6 0'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>");
-}
-
-/* Fade gradient at top */
-.visual-typewriter-container .vt-fade {
-  position: fixed;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 16vh;
-  background: linear-gradient(var(--vt-bg1), transparent);
-  z-index: 20;
-  pointer-events: none;
+  height: 816px;
+  transform: translate(-50%, -50%) scale(var(--vt-scale, 0.5));
 }
 
 /* Stage holds photo, paper, keys, typebar */
 .visual-typewriter-container .vt-stage {
   position: relative;
   width: 576px;
-  height: 882px;
+  height: 816px;
   --sx: 0px;
   --sy: 0px;
 }
@@ -68,7 +41,7 @@
 .visual-typewriter-container .vt-overlay {
   position: absolute;
   left: 0;
-  top: 520px;
+  top: 454px;
   width: 576px;
   height: 362px;
   transform: translate(var(--sx), var(--sy));
@@ -96,7 +69,7 @@
   left: 143px;
   top: 0;
   width: 297px;
-  height: 564px;
+  height: 498px;
   overflow: hidden;
   z-index: 2;
 }
@@ -110,6 +83,7 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
+  border-radius: 3px 3px 0 0;
   box-shadow: inset 7px 0 8px -7px rgba(70, 50, 20, 0.3), inset -7px 0 8px -7px rgba(70, 50, 20, 0.3);
 }
 
@@ -127,6 +101,7 @@
 /* Text container on paper */
 .visual-typewriter-container .vt-text {
   padding-bottom: 12px;
+  text-align: left;
 }
 
 /* Line of text */
@@ -198,48 +173,10 @@
   background: #4a4a4a;
 }
 
-/* UI Controls */
-.visual-typewriter-container .vt-ui {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  z-index: 40;
-  padding: 0 10px;
-}
-
-.visual-typewriter-container .vt-ui button {
-  font: 700 12px 'Space Mono', monospace;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  padding: 11px 18px;
-  border-radius: 999px;
-  border: 1.5px solid var(--vt-dark);
-  background: #f1e6d1;
-  color: var(--vt-dark);
-  cursor: pointer;
-  transition: background 0.2s, color 0.2s;
-}
-
-.visual-typewriter-container .vt-ui button.vt-on {
-  background: var(--vt-dark);
-  color: #f1e6d1;
-}
-
-.visual-typewriter-container .vt-ui button:focus-visible {
-  outline: 3px solid var(--vt-or);
-  outline-offset: 2px;
-}
-
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .visual-typewriter-container .vt-cap,
-  .visual-typewriter-container .vt-key.vt-dn .vt-cap,
-  .visual-typewriter-container .vt-ui button {
+  .visual-typewriter-container .vt-key.vt-dn .vt-cap {
     transition: none !important;
   }
 
@@ -271,28 +208,4 @@
   font-weight: 700;
   font-display: swap;
   src: url(https://fonts.gstatic.com/s/spacemono/v14/i7dMIFZifjKcF5UAWdDRYQ.woff2) format('woff2');
-}
-
-/* Responsive scaling - apply scale transform to fit container */
-@media (max-width: 1024px) {
-  .visual-typewriter-container .vt-fit {
-    transform: scale(0.87);
-  }
-}
-
-@media (max-width: 768px) {
-  .visual-typewriter-container .vt-fit {
-    transform: scale(0.75);
-  }
-
-  .visual-typewriter-container .vt-ui button {
-    padding: 9px 14px;
-    font-size: 11px;
-  }
-}
-
-@media (max-width: 480px) {
-  .visual-typewriter-container .vt-fit {
-    transform: scale(0.6);
-  }
 }
