@@ -8,8 +8,9 @@ of chapter photographs feeds out as the visitor scrolls.
 |---|---|
 | `src/components/printer/PrinterStage.tsx` | React wrapper: lazy loading, scroll progress, still-image fallback |
 | `src/components/printer/createPrinterScene.ts` | Three.js scene, camera, lights, animation control |
-| `src/components/printer/RibbonGallery.tsx` | The film strip below the printer: uncropped photo frames, turn and tail |
-| `src/components/printer/ribbon.ts` | Red that joins the 3D ribbon to the strip; re-match it if `INK` or the lighting changes |
+| `src/components/printer/RibbonGallery.tsx` | Canvas film strip below the printer: scroll and drag movement |
+| `src/components/printer/filmRibbon.ts` | Draws the waving strip: photo frames, sprocket holes, turn and tail |
+| `src/components/printer/ribbon.ts` | Shared colours; re-match the red if `INK` or the lighting changes |
 | `src/components/printer/paperTexture.ts` | Photos printed on the ribbon and the ink colours |
 | `public/models/printer_animation.glb` | Meshopt-compressed model with 4 animation clips |
 | `public/images/printer-poster.webp` | Still image for reduced motion, data saver, no WebGL or load failure |

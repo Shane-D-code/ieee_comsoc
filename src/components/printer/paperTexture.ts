@@ -2,14 +2,15 @@ import * as THREE from 'three'
 import { PAPER } from './ribbon'
 
 /**
- * Printed on the ribbon, listed from the printer slot outwards. Four frames leave
- * the far end plain red, where the ribbon joins the strip below the printer.
+ * Printed on the ribbon. The sheet repeats end to end, so the frames and holes
+ * are spaced to tile without a seam while the print scrolls along it.
  */
 const PHOTOS = [
   '/images/opt/brain-buzz-900.webp',
   '/images/opt/astral-escape-480.webp',
   '/images/opt/campus-showdown-480.webp',
   '/images/opt/the-energy-event-480.webp',
+  '/images/opt/chronoclash-2.0-480.webp',
 ]
 
 /** Duotone ink: shadows to highlights. */
@@ -18,12 +19,12 @@ const INK = [204, 19, 11]
 
 const WIDTH = 640
 const HEIGHT = 2880
-const FIRST_FRAME = 0.075
-const FRAME_STEP = 0.178
-const FRAME_HEIGHT = 0.16
+const FRAME_STEP = 1 / PHOTOS.length
+const FRAME_HEIGHT = 0.17
+const FIRST_FRAME = (FRAME_STEP - FRAME_HEIGHT) / 2
 /** Red margin down each side, punched with sprocket holes like the strip below. */
 const MARGIN = 66
-const HOLE = { width: 28, height: 24, pitch: 52, inset: 18 }
+const HOLE = { width: 28, height: 24, pitch: 48, inset: 18 }
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -80,6 +81,7 @@ export async function createPaperTexture(): Promise<THREE.CanvasTexture> {
 
   const texture = new THREE.CanvasTexture(canvas)
   texture.flipY = false // glTF UV convention: canvas top = printer slot end
+  texture.wrapT = THREE.RepeatWrapping
   texture.colorSpace = THREE.SRGBColorSpace
   texture.anisotropy = 8
   return texture

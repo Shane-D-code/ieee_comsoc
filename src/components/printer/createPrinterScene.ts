@@ -9,6 +9,28 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { createPaperTexture } from './paperTexture'
 
 const MODEL_URL = '/models/printer_animation.glb'
+/** Texture travel along the ribbon per scrolled pixel and per second. */
+const FLOW_PER_PIXEL = 0.0005
+const FLOW_PER_SECOND = 0.012
+
+/**
+ * Lets the ribbon ripple and sway. The motion is zero at the printer's slot and
+ * again near the bottom of the frame, where it joins the strip below.
+ */
+function ripple(material: THREE.Material, uniforms: { uTime: THREE.IUniform; uRipple: THREE.IUniform }) {
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, uniforms)
+    shader.vertexShader = `uniform float uTime;\nuniform float uRipple;\n${shader.vertexShader}`.replace(
+      '#include <project_vertex>',
+      `vec4 ribbonPosition = modelMatrix * vec4( transformed, 1.0 );
+      float free = smoothstep( 0.36, 0.75, ribbonPosition.z ) * ( 1.0 - smoothstep( 1.3, 1.78, ribbonPosition.z ) );
+      ribbonPosition.y += uRipple * free * ( 0.022 + 0.022 * sin( ribbonPosition.z * 8.0 - uTime * 2.2 ) );
+      ribbonPosition.x += uRipple * free * 0.028 * sin( ribbonPosition.z * 4.6 - uTime * 1.5 );
+      vec4 mvPosition = viewMatrix * ribbonPosition;
+      gl_Position = projectionMatrix * mvPosition;`,
+    )
+  }
+}
 
 /** Window into the 932 x 1172 reference frame the hero camera was solved for. */
 export const VIEW = { fullWidth: 932, fullHeight: 1172, x: 60, y: -30, width: 980, height: 1202 }
@@ -16,6 +38,8 @@ export const VIEW = { fullWidth: 932, fullHeight: 1172, x: 60, y: -30, width: 98
 export interface PrinterScene {
   /** 0 = lid shut and no paper, 1 = lid open and the ribbon fully out. */
   setProgress: (value: number) => void
+  /** Page scroll position; carries the print along the ribbon. */
+  setFlow: (scrollY: number) => void
   /** Stop rendering while the canvas is off screen. */
   setActive: (active: boolean) => void
   /** Current frame as a transparent WebP, used to regenerate the poster image. */
@@ -32,6 +56,9 @@ export async function createPrinterScene(
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = THREE.PCFShadowMap
+  // Shadows are recomputed only while the machine or its paper feed is moving.
+  renderer.shadowMap.autoUpdate = false
+  renderer.shadowMap.needsUpdate = true
   renderer.toneMapping = THREE.NeutralToneMapping
 
   const scene = new THREE.Scene()
@@ -97,6 +124,7 @@ export async function createPrinterScene(
     throw error
   }
 
+  const uniforms = { uTime: { value: 0 }, uRipple: { value: 1 } }
   model.traverse((object) => {
     if (!(object instanceof THREE.Mesh)) return
     const material = object.material as THREE.MeshStandardMaterial
@@ -107,6 +135,7 @@ export async function createPrinterScene(
     if (material.name === 'Paper_Print') {
       material.map?.dispose()
       material.map = paper
+      ripple(material, uniforms)
     }
   })
   scene.add(model)
@@ -130,8 +159,10 @@ export async function createPrinterScene(
   let lidOpen = false
   let printing = false
   let movedAt = -Infinity
-  let lidMovedAt = -Infinity
-  let dirty = true
+  let flow = 0
+  let flowTarget = 0
+  let elapsed = 0
+  let drawnAt = 0
   const timer = new THREE.Timer()
 
   const frame = (time: number) => {
@@ -154,7 +185,6 @@ export async function createPrinterScene(
       lid.enabled = true
       lid.timeScale = lidOpen ? 1 : -1
       lid.play()
-      lidMovedAt = now
     }
 
     // The mechanism runs while paper is moving, then settles.
@@ -166,9 +196,19 @@ export async function createPrinterScene(
       print.fadeOut(0.3)
     }
 
-    const busy = feeding || printing || now - movedAt < 1 || now - lidMovedAt < 1.7
-    if (!busy && !dirty) return
-    dirty = false
+    // The ribbon keeps moving for as long as it is on screen.
+    elapsed += delta
+    flow += (flowTarget - flow) * (1 - Math.exp(-delta * 5))
+    paper.offset.y = -(flow * FLOW_PER_PIXEL + elapsed * FLOW_PER_SECOND)
+    uniforms.uTime.value = elapsed + flow * 0.006
+
+    const mechanism = feeding || printing || now - movedAt < 1
+    const lidTurning = lid.isRunning()
+    // Full rate while something is happening, about half for the idle drift.
+    const scrolling = Math.abs(flowTarget - flow) > 1
+    if (!mechanism && !lidTurning && !scrolling && time - drawnAt < 30) return
+    drawnAt = time
+    if (mechanism || lidTurning) renderer.shadowMap.needsUpdate = true
     feed.time = current * feed.getClip().duration
     mixer.update(delta)
     renderer.render(scene, camera)
@@ -178,7 +218,8 @@ export async function createPrinterScene(
     const { clientWidth, clientHeight } = host
     if (!clientWidth || !clientHeight) return
     renderer.setSize(clientWidth, clientHeight, false)
-    dirty = true
+    renderer.shadowMap.needsUpdate = true
+    drawnAt = 0
   }
   renderer.domElement.style.cssText = 'display:block;width:100%;height:100%'
   renderer.domElement.addEventListener('webglcontextlost', onContextLost)
@@ -191,14 +232,20 @@ export async function createPrinterScene(
     setProgress: (value) => {
       target = THREE.MathUtils.clamp(value, 0, 1)
     },
+    setFlow: (scrollY) => {
+      flowTarget = scrollY
+    },
     setActive: (active) => {
-      dirty = true
       renderer.setAnimationLoop(active ? frame : null)
     },
     snapshot: () => {
       feed.time = current * feed.getClip().duration
       mixer.update(0)
+      paper.offset.y = 0
+      uniforms.uRipple.value = 0
+      renderer.shadowMap.needsUpdate = true
       renderer.render(scene, camera)
+      uniforms.uRipple.value = 1
       return renderer.domElement.toDataURL('image/webp', 0.86)
     },
     dispose: () => {

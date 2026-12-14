@@ -1,123 +1,184 @@
-import { motion } from 'motion/react'
+import { useEffect, useRef } from 'react'
 import type { GalleryImage } from '../../data/gallery'
-import { imageInfo } from '../../data/imageManifest'
-import ResponsiveImage from '../media/ResponsiveImage'
-import { PAPER, RIBBON_RED } from './ribbon'
+import { fallbackSrc, imageInfo } from '../../data/imageManifest'
+import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
+import { drawRibbon, layoutRibbon, type FilmFrame, type RibbonLayout } from './filmRibbon'
 
 const PER_ROW = 3
+/** Film travel per pixel of page scroll. */
+const SCROLL_GAIN = 0.55
+/** Gentle movement while the page is still, in pixels and radians per second. */
+const DRIFT = 9
+const RIPPLE = 0.9
 
-const HOLE = encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="16"><rect x="6" y="3" width="12" height="10" rx="2.5" fill="${PAPER}"/></svg>`,
-)
-
-/** One edge of the film: a run of sprocket holes. */
-function Sprockets() {
-  return (
-    <div
-      aria-hidden="true"
-      className="h-4 w-full bg-repeat-x"
-      style={{ backgroundImage: `url("data:image/svg+xml,${HOLE}")`, backgroundPosition: 'center' }}
-    />
-  )
-}
-
-const holes = { stroke: PAPER, strokeWidth: 9, strokeDasharray: '10 11' } as const
-
-/** The strip turning back on itself from one row to the next. */
-function Turn() {
-  return (
-    <svg viewBox="0 0 340 90" aria-hidden="true" className="-my-px block w-[60%] max-w-[340px]">
-      <defs>
-        <linearGradient id="film-turn" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#6d0805" />
-          <stop offset="0.35" stopColor="#b8130d" />
-          <stop offset="0.8" stopColor="#b8130d" />
-          <stop offset="1" stopColor="#7a0a06" />
-        </linearGradient>
-      </defs>
-      <path d="M0 0H190L340 90H150Z" fill="url(#film-turn)" />
-      <path d="M18 2L162 88M178 2L322 88" fill="none" {...holes} />
-    </svg>
-  )
-}
-
-/** The loose end, folded away behind the last row. */
-function Tail() {
-  return (
-    <svg viewBox="0 0 340 120" aria-hidden="true" className="-mt-px ml-auto block w-[60%] max-w-[340px]">
-      <path d="M130 0H340L20 120V62Z" fill="#b8130d" />
-      <path d="M130 0H340L322 7H142Z" fill="#6d0805" />
-      <path d="M322 14L30 106M142 14L30 66" fill="none" {...holes} />
-    </svg>
-  )
-}
-
-function ratioOf(image: GalleryImage): number {
+function frameOf(image: GalleryImage): FilmFrame {
   const info = imageInfo(image.src)
-  return info ? info.width / info.height : 4 / 3
+  const name = image.src.split('/').pop()?.replace(/\.[^.]+$/, '')
+  const variant = info?.variants.includes(900) ? 900 : info?.variants[0]
+  return {
+    src: variant ? `/images/opt/${name}-${variant}.webp` : fallbackSrc(image.src),
+    caption: image.alt,
+    ratio: info ? info.width / info.height : 4 / 3,
+  }
 }
 
 /**
- * The printer's ribbon carried on down the page as a film strip, one length per
- * row of photographs. Frames take each photo's own shape, so nothing is cropped.
- * On narrow screens each length scrolls sideways. Sits flush under PrinterStage.
+ * The printer's ribbon carried on down the page as a waving film strip. The
+ * photos travel along it with the page scroll and can be dragged sideways.
+ * Sits flush under PrinterStage.
  */
 export default function RibbonGallery({ images }: { images: GalleryImage[] }) {
-  const rows: GalleryImage[][] = []
-  for (let i = 0; i < images.length; i += PER_ROW) rows.push(images.slice(i, i + PER_ROW))
+  const reduced = usePrefersReducedMotion()
+  const rootRef = useRef<HTMLDivElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+
+  useEffect(() => {
+    const root = rootRef.current
+    const canvas = canvasRef.current
+    const context = canvas?.getContext('2d')
+    if (!root || !canvas || !context) return
+
+    const frames = images.map(frameOf)
+    const rows: FilmFrame[][] = []
+    for (let i = 0; i < frames.length; i += PER_ROW) rows.push(frames.slice(i, i + PER_ROW))
+
+    const loaded = new Map<string, HTMLImageElement>()
+    const drag = rows.map(() => 0)
+    let layout: RibbonLayout | null = null
+    let frameId = 0
+    let visible = false
+    let requested = false
+    let disposed = false
+    let scroll = window.scrollY
+    let last = 0
+    let elapsed = 0
+    let drawnAt = 0
+    let held: { row: number; x: number } | null = null
+
+    const draw = () => {
+      if (!layout) return
+      const base = reduced ? 0 : scroll * SCROLL_GAIN + elapsed * DRIFT
+      drawRibbon(context, layout, {
+        travel: rows.map((_, index) => base + drag[index]),
+        phase: reduced ? 0.6 : scroll * 0.007 + elapsed * RIPPLE,
+      })
+    }
+
+    const build = () => {
+      const width = root.clientWidth
+      if (!width) return
+      layout = layoutRibbon(width, rows, loaded, getComputedStyle(root).fontFamily)
+      canvas.width = Math.ceil(width * layout.ratio)
+      canvas.height = Math.ceil(layout.height * layout.ratio)
+      canvas.style.height = `${layout.height}px`
+      canvas.style.marginTop = `-${layout.overlap}px`
+      draw()
+    }
+
+    const tick = (time: number) => {
+      const delta = last ? Math.min((time - last) / 1000, 0.05) : 0
+      last = time
+      elapsed += delta
+      // Ease towards the page position so the film glides rather than jumps.
+      const gap = window.scrollY - scroll
+      scroll += gap * (1 - Math.exp(-delta * 5))
+      // Full rate while scrolling or dragging, about half for the idle drift.
+      if (held || Math.abs(gap) > 1 || time - drawnAt > 30) {
+        drawnAt = time
+        draw()
+      }
+      frameId = requestAnimationFrame(tick)
+    }
+
+    const run = () => {
+      cancelAnimationFrame(frameId)
+      last = 0
+      if (visible && !reduced) frameId = requestAnimationFrame(tick)
+    }
+
+    const load = () => {
+      requested = true
+      for (const frame of frames) {
+        const image = new Image()
+        image.onload = () => {
+          if (disposed) return
+          loaded.set(frame.src, image)
+          build()
+        }
+        image.src = frame.src
+      }
+    }
+
+    const nearby = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !requested) load()
+      },
+      { rootMargin: '700px 0px' },
+    )
+    const onScreen = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      if (visible) scroll = window.scrollY
+      run()
+    })
+    const resize = new ResizeObserver(() => {
+      if (root.clientWidth !== layout?.width) build()
+    })
+
+    const down = (event: PointerEvent) => {
+      if (!layout) return
+      const y = event.clientY - canvas.getBoundingClientRect().top
+      const row = layout.rows.findIndex((item) => y >= item.top - layout!.overlap && y <= item.top + item.height)
+      if (row < 0) return
+      held = { row, x: event.clientX }
+      canvas.setPointerCapture(event.pointerId)
+    }
+    const move = (event: PointerEvent) => {
+      if (!held) return
+      const dx = event.clientX - held.x
+      held.x = event.clientX
+      // Odd rows are drawn running the other way.
+      drag[held.row] += held.row % 2 === 0 ? -dx : dx
+      if (reduced) draw()
+    }
+    const up = () => {
+      held = null
+    }
+
+    canvas.addEventListener('pointerdown', down)
+    canvas.addEventListener('pointermove', move)
+    canvas.addEventListener('pointerup', up)
+    canvas.addEventListener('pointercancel', up)
+    build()
+    void document.fonts.ready.then(() => !disposed && build())
+    nearby.observe(root)
+    onScreen.observe(root)
+    resize.observe(root)
+
+    return () => {
+      disposed = true
+      cancelAnimationFrame(frameId)
+      nearby.disconnect()
+      onScreen.disconnect()
+      resize.disconnect()
+      canvas.removeEventListener('pointerdown', down)
+      canvas.removeEventListener('pointermove', move)
+      canvas.removeEventListener('pointerup', up)
+      canvas.removeEventListener('pointercancel', up)
+    }
+  }, [images, reduced])
 
   return (
-    <div className="drop-shadow-[10px_14px_14px_rgba(60,20,10,0.2)]">
-      {rows.map((row, rowIndex) => (
-        <div key={row[0].id}>
-          {rowIndex > 0 && <Turn />}
-          <div
-            tabIndex={0}
-            role="group"
-            aria-label={`Photo strip ${rowIndex + 1} of ${rows.length}`}
-            className="snap-x overflow-x-auto py-2 [scrollbar-width:none]"
-            style={{ backgroundColor: RIBBON_RED }}
-          >
-            <div className="w-max min-w-full md:w-full">
-              <Sprockets />
-              <ul className="flex items-start gap-2 px-3 py-2 md:gap-3 md:px-4">
-                {row.map((image, index) => {
-                  const ratio = ratioOf(image)
-                  return (
-                    <motion.li
-                      key={image.id}
-                      className="shrink-0 snap-center md:min-w-0 md:shrink md:basis-0"
-                      style={{ flexGrow: ratio }}
-                      initial={{ opacity: 0 }}
-                      whileInView={{ opacity: 1 }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.5, delay: index * 0.08 }}
-                    >
-                      <figure>
-                        <div className="border-[3px] border-[#2a0302] bg-[#2a0302]">
-                          <div className="h-36 md:h-auto" style={{ aspectRatio: ratio }}>
-                            <ResponsiveImage
-                              src={image.src}
-                              alt={image.alt}
-                              sizes="(max-width: 767px) 330px, 40vw"
-                              className="h-full w-full object-contain"
-                            />
-                          </div>
-                        </div>
-                        <figcaption className="mt-2 w-0 min-w-full text-xs leading-5 text-[#FFF9F2]">
-                          {image.alt}
-                        </figcaption>
-                      </figure>
-                    </motion.li>
-                  )
-                })}
-              </ul>
-              <Sprockets />
-            </div>
-          </div>
-        </div>
-      ))}
-      <Tail />
+    <div ref={rootRef} className="relative">
+      <canvas
+        ref={canvasRef}
+        aria-hidden="true"
+        className="relative block w-full cursor-grab touch-pan-y active:cursor-grabbing"
+      />
+      <ul className="sr-only" aria-label="Photographs from the archive">
+        {images.map((image) => (
+          <li key={image.id}>{image.alt}</li>
+        ))}
+      </ul>
     </div>
   )
 }
