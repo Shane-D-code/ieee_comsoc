@@ -14,6 +14,7 @@ of chapter photographs feeds out as the visitor scrolls.
 | `src/components/printer/paperTexture.ts` | Photos printed on the ribbon and the ink colours |
 | `public/models/printer_animation.glb` | Meshopt-compressed model with 4 animation clips |
 | `public/images/printer-poster.webp` | Still image for reduced motion, data saver, no WebGL or load failure |
+| `public/images/printer-idle.webp` | Lid shut and nothing printed; shown while the 3D loads (poster steps below with `setProgress(0)`) |
 | `design/printer/` | Editable `.blend` and the Python generator |
 
 ## Changing the photos or colour

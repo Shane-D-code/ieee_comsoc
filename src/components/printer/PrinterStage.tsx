@@ -2,7 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
 import type { PrinterScene } from './createPrinterScene'
 
+/** Printed and open: for visitors who get no animation. */
 const POSTER = '/images/printer-poster.webp'
+/** Lid shut, nothing printed: matches the first live frame, shown while it loads. */
+const IDLE_POSTER = '/images/printer-idle.webp'
 
 /** True when the visitor has asked the browser to save data. */
 function savesData(): boolean {
@@ -35,8 +38,8 @@ export default function PrinterStage() {
     const onScroll = () => {
       const viewport = window.innerHeight
       const { top, height } = root.getBoundingClientRect()
-      // Starts as the stage enters, completes by the time its lower edge is on screen.
-      const start = viewport * 0.75
+      // Starts as soon as the stage appears, completes by the time its lower edge is on screen.
+      const start = viewport * 0.95
       const end = Math.min(viewport * 0.5, Math.max(viewport * 0.1, viewport * 0.92 - height))
       const progress = (start - top) / (start - end)
       scene?.setProgress(progress)
@@ -67,7 +70,7 @@ export default function PrinterStage() {
       ([entry]) => {
         if (entry.isIntersecting && !loading) void load()
       },
-      { rootMargin: '900px 0px' },
+      { rootMargin: '1500px 0px' },
     )
     const onScreen = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting
@@ -76,11 +79,23 @@ export default function PrinterStage() {
     })
     nearby.observe(root)
     onScreen.observe(root)
+
+    // Otherwise fetch it in the background, once the page itself has loaded.
+    let timer = 0
+    const warmUp = () => {
+      timer = window.setTimeout(() => {
+        if (!loading) void load()
+      }, 800)
+    }
+    if (document.readyState === 'complete') warmUp()
+    else window.addEventListener('load', warmUp, { once: true })
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll)
 
     return () => {
       cancelled = true
+      window.clearTimeout(timer)
+      window.removeEventListener('load', warmUp)
       nearby.disconnect()
       onScreen.disconnect()
       window.removeEventListener('scroll', onScroll)
@@ -98,14 +113,14 @@ export default function PrinterStage() {
       data-printer={still ? 'still' : ready ? 'live' : 'loading'}
       className="relative aspect-[980/1202] w-full"
     >
-      {still && (
+      {(still || !ready) && (
         <img
-          src={POSTER}
+          src={still ? POSTER : IDLE_POSTER}
           alt=""
           width={980}
           height={1202}
-          loading="lazy"
           decoding="async"
+          fetchPriority="low"
           className="absolute inset-0 h-full w-full object-contain [mask-image:linear-gradient(to_right,black_88%,transparent)]"
         />
       )}

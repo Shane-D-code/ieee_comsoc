@@ -227,6 +227,10 @@ export async function createPrinterScene(
   const observer = new ResizeObserver(resize)
   observer.observe(host)
   resize()
+  // Compile and draw once now, so the canvas is ready the moment it scrolls into view.
+  await renderer.compileAsync(scene, camera)
+  mixer.update(0)
+  renderer.render(scene, camera)
 
   return {
     setProgress: (value) => {
